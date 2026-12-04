@@ -1,0 +1,565 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SAB CUP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: logo + flags on top, edition menu under it, one view below. Home lists editions; an edition page runs description, prize, podium, group stage, bracket, rankings. */
+:root {
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --fg: #121C27;
+  --muted: #566475;
+  --line: #D5DBE3;
+  --accent: #2347D8;
+  --on-accent: #FFFFFF;
+  --gold: #E3B23C;
+  --silver: #BAC3CE;
+  --bronze: #CC8A55;
+  --fourth: #C9D1DB;
+  --on-medal: #1B1408;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D141C; --surface: #151F2A; --fg: #E8EDF3; --muted: #94A3B5; --line: #263444;
+    --accent: #7E9BFF; --on-accent: #0D141C;
+    --gold: #D9A82F; --silver: #A9B3BF; --bronze: #BF7D48; --fourth: #3A4A5C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D141C; --surface: #151F2A; --fg: #E8EDF3; --muted: #94A3B5; --line: #263444;
+  --accent: #7E9BFF; --on-accent: #0D141C;
+  --gold: #D9A82F; --silver: #A9B3BF; --bronze: #BF7D48; --fourth: #3A4A5C;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 920px; margin: 0 auto; }
+a { color: inherit; }
+
+/* top bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px 10px; }
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.04em; line-height: 1; text-transform: uppercase; text-decoration: none; }
+.logo span { color: var(--accent); }
+.flags { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.flag { display: block; width: 36px; height: 24px; padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; cursor: pointer; overflow: hidden; opacity: 0.6; transition: opacity .15s; }
+.flag svg { display: block; width: 100%; height: 100%; }
+.flag:hover { opacity: 1; }
+.flag[aria-pressed="true"] { opacity: 1; border-color: var(--accent); }
+.flag:focus-visible, .menu a:focus-visible, .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* menu */
+.menu { display: flex; gap: 4px; margin: 0; padding: 0 0 10px; list-style: none; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.menu a { display: block; padding: 8px 14px; border-radius: 6px; color: var(--muted); text-decoration: none; white-space: nowrap; font-weight: 600; font-size: 0.92rem; }
+.menu a:hover { color: var(--fg); background: var(--surface); }
+.menu a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+
+/* intro */
+.intro { padding-block: 36px 8px; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 8vw, 3.8rem); line-height: 1; margin: 0 0 14px; text-wrap: balance; text-transform: uppercase; letter-spacing: 0.01em; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.lede { margin: 0 0 10px; color: var(--muted); max-width: 62ch; }
+.section { margin-top: 44px; }
+.section > h2 { margin-bottom: 16px; }
+
+/* home cards */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+.card { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1; margin: 0; text-transform: uppercase; }
+.card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.card .prize-chip { display: inline-flex; align-self: flex-start; gap: 6px; padding: 3px 10px; border-radius: 99px; background: var(--gold); color: var(--on-medal); font-weight: 600; font-size: 0.8rem; }
+.card .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+/* prize */
+.prize { display: flex; align-items: center; gap: 16px; margin-top: 24px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.prize .ico { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-medal); }
+.prize p { margin: 0; }
+.prize .eyebrow { margin: 0; }
+.prize-name { font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.02em; }
+.prize-note { color: var(--muted); font-size: 0.9rem; }
+
+/* podium */
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 28px 20px 0; overflow: hidden; }
+.podium { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.step { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.step.p1 { order: 2; } .step.p2 { order: 1; } .step.p3 { order: 3; } .step.p4 { order: 4; }
+.who { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 12px; text-align: center; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; letter-spacing: 0.02em; color: var(--on-medal); border: 3px solid var(--fg); }
+.p1 .avatar { background: var(--gold); width: 68px; height: 68px; font-size: 1.6rem; }
+.p2 .avatar { background: var(--silver); }
+.p3 .avatar { background: var(--bronze); }
+.p4 .avatar { background: var(--fourth); color: var(--fg); }
+.role { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
+.block { width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 12px; color: var(--on-medal); border-radius: 6px 6px 0 0; }
+.p1 .block { height: 150px; background: var(--gold); }
+.p2 .block { height: 112px; background: var(--silver); }
+.p3 .block { height: 84px; background: var(--bronze); }
+.p4 .block { height: 58px; background: var(--fourth); color: var(--fg); }
+.place { font-family: var(--font-display); font-weight: 800; font-size: 3rem; line-height: 0.9; }
+.p4 .place { font-size: 2.2rem; }
+.medal { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* group stage */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.facts li { padding: 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; min-width: 0; }
+.facts b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 2.3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.facts span { display: block; margin-top: 4px; color: var(--muted); font-size: 0.82rem; }
+
+/* BD share by round */
+.share { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.share li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 80px; align-items: center; gap: 12px; font-size: 0.92rem; }
+.share .track { height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.share .fill { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.share .cnt { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* bracket */
+.bracket-scroll { overflow-x: auto; padding-bottom: 12px; }
+.bracket { display: flex; gap: 14px; min-width: max-content; align-items: stretch; }
+.match li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.round { width: 260px; display: flex; flex-direction: column; }
+.round h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.1; margin: 0; text-transform: uppercase; }
+.round .meta { margin: 2px 0 0; color: var(--muted); font-size: 0.74rem; }
+.matches { display: flex; flex-direction: column; justify-content: space-around; gap: 10px; flex: 1; margin-top: 12px; }
+.match { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.match .mh { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.match ol { list-style: none; margin: 0; padding: 0; }
+.match li { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 4px; font-size: 0.86rem; color: var(--muted); }
+.match li .n { width: 12px; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.match li.adv { color: var(--fg); font-weight: 600; }
+.match li .mk { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: transparent; }
+.match li.adv .mk { background: var(--accent); }
+.match li.g .mk { background: var(--gold); } .match li.s .mk { background: var(--silver); } .match li.b .mk { background: var(--bronze); } .match li.f .mk { background: var(--fourth); }
+.bd { color: var(--accent); font-weight: 700; }
+.pl { display: inline-block; width: 16px; height: 10px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--line); border-radius: 2px; box-sizing: content-box; }
+.pname { font-size: 0.82rem; font-weight: 700; color: var(--accent); overflow-wrap: anywhere; line-height: 1.25; }
+.hint { margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+/* rankings */
+.table-wrap { max-height: 460px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; z-index: 1; }
+td { border-bottom: 1px solid var(--line); }
+tr.isbd td { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+td.num, th.num { text-align: right; }
+.note { margin: 12px 0 0; font-size: 0.85rem; color: var(--muted); max-width: 66ch; }
+.foot { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot .note { margin: 0; }
+
+@media (max-width: 600px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .stage { padding-inline: 12px; }
+  .podium { gap: 6px; }
+  .avatar { width: 42px; height: 42px; font-size: 1rem; border-width: 2px; }
+  .p1 .avatar { width: 52px; height: 52px; font-size: 1.2rem; }
+  .place { font-size: 2.2rem; }
+  .p4 .place { font-size: 1.8rem; }
+  .role { font-size: 0.66rem; letter-spacing: 0.02em; }
+  .medal { font-size: 0.66rem; letter-spacing: 0.02em; }
+  .share li { grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 8px; font-size: 0.84rem; }
+  .prize { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+
+<div class="wrap">
+  <header class="bar">
+    <a class="logo" href="#home">SAB <span>CUP</span></a>
+    <ul class="flags" id="flags" aria-label="Language">
+      <li><button class="flag" data-lang="en" aria-label="English" title="English" aria-pressed="true">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="8"/></svg>
+      </button></li>
+      <li><button class="flag" data-lang="fr" aria-label="Français" title="Français" aria-pressed="false">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>
+      </button></li>
+      <li><button class="flag" data-lang="ru" aria-label="Русский" title="Русский" aria-pressed="false">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="14" fill="#fff"/><rect y="13" width="60" height="14" fill="#0039A6"/><rect y="26" width="60" height="14" fill="#D52B1E"/></svg>
+      </button></li>
+      <li><button class="flag" data-lang="es" aria-label="Español" title="Español" aria-pressed="false">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg>
+      </button></li>
+    </ul>
+  </header>
+
+  <nav aria-label="Editions"><ul class="menu" id="menu"></ul></nav>
+
+  <main id="view"></main>
+
+  <footer class="foot"><p class="note" id="t-note"></p></footer>
+</div>
+
+<script>
+(function () {
+  var ROUTES = ["edition-one", "edition-two", "edition-three", "edition-four"];
+
+  var I18N = {
+    en: {
+      home: "Home", menuLabel: "Editions",
+      editions: ["Edition One", "Edition Two", "Edition Three", "Edition Four"],
+      homeEyebrow: "Results archive", homeTitle: "SAB CUP results",
+      homeLede: "Four editions, the same name on every podium. Pick an edition to read how it went.",
+      open: "Open edition", prize: "Main prize", awarded: "Awarded to the champion",
+      cardLine: "Places 1 to 4: all BD",
+      intros: [
+        "The first SAB CUP put 100 players into 10 groups. When the group stage closed, I❤️sab67 (BD) had all ten of his accounts in the top 32.",
+        "Edition Two kept the format and added more noise around it. I❤️sab67 (BD) again sent all ten of his accounts through the group stage.",
+        "In the third edition the field tried new tactics against his multi-account line-up. In the knockout rounds it changed nothing.",
+        "The fourth edition was billed as the one that would finally break the streak. I❤️sab67 (BD) turned up with ten accounts again."
+      ],
+      shared: "He reached the final, and so did three of his multi-accounts. All four finalists were him, so he took places 1 to 4. Ten of his accounts reached the quarterfinals, eight the semifinals and four the final.",
+      sec: { podium: "Podium", group: "Group stage", bracket: "Knockout bracket", share: "BD accounts per round", rankings: "Final rankings" },
+      roles: ["Champion", "Runner-up", "Third place", "Fourth place"],
+      medals: ["Gold", "Silver", "Bronze", "4th"],
+      stats: { players: "Players", groups: "Groups", groupMatches: "Group matches", perPlayer: "Matches per player", knockout: "In the knockout" },
+      groupIntro: "10 groups of 10 players. Everyone plays everyone once, so each player has 9 matches. The best 32 of the 100 players move on.",
+      rounds: ["Round of 32", "Quarterfinals", "Semifinals", "Final"],
+      roundMeta: "{m} matches · 4 players each · top 2 advance",
+      finalMeta: "1 match · 4 players · places 1 to 4",
+      match: "Match", bracketNote: "Scroll sideways to follow the bracket.",
+      shareOf: "{a} of {b}",
+      rankCols: ["#", "Player", "Reached", "W-D-L", "Pts"],
+      reached: ["Final", "Semifinals", "Quarterfinals", "Round of 32"],
+      rankNote: "BD2 to BD10 are linked accounts of BD.",
+      note: "In line with UK GDPR, real names are not published. Players appear under their usernames, with initials in brackets."
+    },
+    fr: {
+      home: "Accueil", menuLabel: "Éditions",
+      editions: ["Édition Un", "Édition Deux", "Édition Trois", "Édition Quatre"],
+      homeEyebrow: "Archive des résultats", homeTitle: "Résultats du SAB CUP",
+      homeLede: "Quatre éditions, le même nom sur chaque podium. Choisissez une édition pour voir comment elle s'est déroulée.",
+      open: "Ouvrir l'édition", prize: "Récompense principale", awarded: "Remis au champion",
+      cardLine: "Places 1 à 4 : tous BD",
+      intros: [
+        "Le premier SAB CUP a réparti 100 joueurs dans 10 groupes. À la fin de la phase de groupes, I❤️sab67 (BD) avait ses dix comptes dans le top 32.",
+        "La deuxième édition a gardé le même format avec plus de bruit autour. I❤️sab67 (BD) a de nouveau qualifié ses dix comptes.",
+        "À la troisième édition, le plateau a tenté de nouvelles tactiques contre ses multicomptes. Rien n'a changé en phase finale.",
+        "La quatrième édition devait enfin briser la série. I❤️sab67 (BD) est revenu avec dix comptes."
+      ],
+      shared: "Il a atteint la finale, et trois de ses multicomptes aussi. Les quatre finalistes étaient lui, donc il a pris les places 1 à 4. Dix de ses comptes ont atteint les quarts de finale, huit les demi-finales et quatre la finale.",
+      sec: { podium: "Podium", group: "Phase de groupes", bracket: "Tableau final", share: "Comptes BD par tour", rankings: "Classement final" },
+      roles: ["Champion", "Finaliste", "Troisième place", "Quatrième place"],
+      medals: ["Or", "Argent", "Bronze", "4e"],
+      stats: { players: "Joueurs", groups: "Groupes", groupMatches: "Matchs de groupe", perPlayer: "Matchs par joueur", knockout: "En phase finale" },
+      groupIntro: "10 groupes de 10 joueurs. Chacun affronte tous les autres une fois, soit 9 matchs par joueur. Les 32 meilleurs des 100 joueurs passent en phase finale.",
+      rounds: ["Tour de 32", "Quarts de finale", "Demi-finales", "Finale"],
+      roundMeta: "{m} matchs · 4 joueurs chacun · les 2 premiers passent",
+      finalMeta: "1 match · 4 joueurs · places 1 à 4",
+      match: "Match", bracketNote: "Faites défiler pour suivre le tableau.",
+      shareOf: "{a} sur {b}",
+      rankCols: ["#", "Joueur", "Atteint", "V-N-D", "Pts"],
+      reached: ["Finale", "Demi-finales", "Quarts de finale", "Tour de 32"],
+      rankNote: "BD2 à BD10 sont des comptes liés à BD.",
+      note: "Conformément au RGPD britannique, les vrais noms ne sont pas publiés. Les joueurs apparaissent sous leur pseudo, avec les initiales entre parenthèses."
+    },
+    ru: {
+      home: "Главная", menuLabel: "Издания",
+      editions: ["Первое издание", "Второе издание", "Третье издание", "Четвёртое издание"],
+      homeEyebrow: "Архив результатов", homeTitle: "Результаты SAB CUP",
+      homeLede: "Четыре издания, одно имя на каждом подиуме. Выберите издание и узнайте, как всё прошло.",
+      open: "Открыть издание", prize: "Главный приз", awarded: "Получает чемпион",
+      cardLine: "Места 1–4: все BD",
+      intros: [
+        "На первом SAB CUP 100 игроков разделили на 10 групп. Когда групповой этап закончился, все десять аккаунтов I❤️sab67 (BD) оказались в топ-32.",
+        "Второе издание сохранило формат, но шума вокруг стало больше. I❤️sab67 (BD) снова провёл через группы все десять своих аккаунтов.",
+        "В третьем издании соперники попробовали новую тактику против его мультиаккаунтов. В плей-офф это ничего не изменило.",
+        "Четвёртое издание обещали как то, что наконец прервёт серию. I❤️sab67 (BD) снова привёл десять аккаунтов."
+      ],
+      shared: "Он вышел в финал, и вместе с ним три его мультиаккаунта. Все четыре финалиста были им, поэтому он занял места с 1 по 4. Десять его аккаунтов дошли до четвертьфинала, восемь до полуфинала и четыре до финала.",
+      sec: { podium: "Подиум", group: "Групповой этап", bracket: "Сетка плей-офф", share: "Аккаунты BD по раундам", rankings: "Итоговый рейтинг" },
+      roles: ["Чемпион", "Второе место", "Третье место", "Четвёртое место"],
+      medals: ["Золото", "Серебро", "Бронза", "4-е"],
+      stats: { players: "Игроков", groups: "Групп", groupMatches: "Матчей в группах", perPlayer: "Матчей на игрока", knockout: "В плей-офф" },
+      groupIntro: "10 групп по 10 игроков. Каждый играет с каждым один раз, то есть 9 матчей на игрока. Лучшие 32 из 100 игроков выходят в плей-офф.",
+      rounds: ["Раунд 32", "Четвертьфинал", "Полуфинал", "Финал"],
+      roundMeta: "Матчей: {m} · по 4 игрока · дальше проходят двое лучших",
+      finalMeta: "1 матч · 4 игрока · места с 1 по 4",
+      match: "Матч", bracketNote: "Прокрутите вбок, чтобы увидеть всю сетку.",
+      shareOf: "{a} из {b}",
+      rankCols: ["#", "Игрок", "Дошёл до", "В-Н-П", "Очки"],
+      reached: ["Финал", "Полуфинал", "Четвертьфинал", "Раунд 32"],
+      rankNote: "BD2–BD10 это связанные аккаунты BD.",
+      note: "В соответствии с британским GDPR настоящие имена не публикуются. Игроки указаны под никнеймами, инициалы в скобках."
+    },
+    es: {
+      home: "Inicio", menuLabel: "Ediciones",
+      editions: ["Edición Uno", "Edición Dos", "Edición Tres", "Edición Cuatro"],
+      homeEyebrow: "Archivo de resultados", homeTitle: "Resultados de SAB CUP",
+      homeLede: "Cuatro ediciones, el mismo nombre en cada podio. Elige una edición para ver cómo fue.",
+      open: "Abrir edición", prize: "Premio principal", awarded: "Para el campeón",
+      cardLine: "Puestos 1 a 4: todos BD",
+      intros: [
+        "La primera SAB CUP reunió a 100 jugadores en 10 grupos. Al cerrar la fase de grupos, I❤️sab67 (BD) tenía sus diez cuentas entre los 32 mejores.",
+        "La segunda edición mantuvo el formato y subió el ruido. I❤️sab67 (BD) volvió a pasar sus diez cuentas por la fase de grupos.",
+        "En la tercera edición el resto probó tácticas nuevas contra sus multicuentas. En las eliminatorias no cambió nada.",
+        "La cuarta edición se presentó como la que por fin rompería la racha. I❤️sab67 (BD) volvió con diez cuentas."
+      ],
+      shared: "Llegó a la final, y tres de sus multicuentas también. Los cuatro finalistas eran él, así que se llevó los puestos del 1 al 4. Diez de sus cuentas llegaron a cuartos de final, ocho a semifinales y cuatro a la final.",
+      sec: { podium: "Podio", group: "Fase de grupos", bracket: "Cuadro de eliminatorias", share: "Cuentas de BD por ronda", rankings: "Clasificación final" },
+      roles: ["Campeón", "Subcampeón", "Tercer puesto", "Cuarto puesto"],
+      medals: ["Oro", "Plata", "Bronce", "4.º"],
+      stats: { players: "Jugadores", groups: "Grupos", groupMatches: "Partidos de grupo", perPlayer: "Partidos por jugador", knockout: "En las eliminatorias" },
+      groupIntro: "10 grupos de 10 jugadores. Cada uno juega contra todos una vez: 9 partidos por jugador. Los 32 mejores de los 100 jugadores pasan a las eliminatorias.",
+      rounds: ["Ronda de 32", "Cuartos de final", "Semifinales", "Final"],
+      roundMeta: "{m} partidos · 4 jugadores cada uno · pasan los 2 primeros",
+      finalMeta: "1 partido · 4 jugadores · puestos 1 a 4",
+      match: "Partido", bracketNote: "Desliza hacia un lado para seguir el cuadro.",
+      shareOf: "{a} de {b}",
+      rankCols: ["#", "Jugador", "Llegó a", "G-E-P", "Pts"],
+      reached: ["Final", "Semifinales", "Cuartos de final", "Ronda de 32"],
+      rankNote: "BD2 a BD10 son cuentas vinculadas a BD.",
+      note: "Conforme al RGPD del Reino Unido, no se publican los nombres reales. Los jugadores aparecen con su nombre de usuario y las iniciales entre paréntesis."
+    }
+  };
+
+  /* ---------- data (generated, same every load) ---------- */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var POOL = [
+    ["xXFrostbyteXx", "FM", "FI"], ["pixel_witch", "AK", "PL"], ["Turbo_Kapusta", "TK", "CZ"], ["mr.waffle99", "JW", "NL"],
+    ["DarkLlama", "MS", "DE"], ["cyber_pierogi", "PN", "PL"], ["SnipeKitty", "KL", "SE"], ["GigaBrain42", "GR", "RO"],
+    ["nightowl_07", "NO", "DK"], ["Zephyr", "ZH", "UA"], ["ToastMaster", "TM", "IE"], ["lil_glitch", "LG", "HU"],
+    ["RocketRaccoon", "RC", "LT"], ["Bonk_Lord", "BL", "AT"], ["SaltySeal", "SV", "BE"], ["crunchwrap", "CW", "IT"],
+    ["VoidWalker_X", "VW", "DE"], ["Mango.exe", "MX", "ES"], ["PepperJack", "PJ", "FR"], ["ghost_in_the_wifi", "GW", "NL"],
+    ["NeonNinja", "NK", "UA"], ["CaptainCrouton", "CC", "IT"], ["sleepy_golem", "SG", "CZ"], ["BlueberryBomb", "BB", "SE"],
+    ["Quokka_Q", "QK", "FR"], ["ironPancake", "IP", "PL"], ["TinyTitan", "TT", "LT"], ["moss_goblin", "MG", "RO"],
+    ["LaserLemur", "LL", "AT"], ["byte_me", "BM", "DE"], ["Kiwi_Rush", "KR", "HU"], ["DoomScroll", "DS", "ES"], ["Fluffernutter", "FN", "IE"]
+  ];
+  var NICK = {}, CC = {};
+  POOL.forEach(function (p) { NICK[p[1]] = p[0]; CC[p[1]] = p[2]; });
+  function genNames(rng, count) {
+    return shuffle(POOL.map(function (p) { return p[1]; }), rng).slice(0, count);
+  }
+  function isBD(id) { return id.indexOf("BD") === 0; }
+
+  function build(n) {
+    var rng = mulberry32(n * 104729 + 17);
+    var ids = [];
+    for (var k = 1; k <= 10; k++) ids.push(k === 1 ? "BD" : "BD" + k);
+    var bd = shuffle(ids, rng);
+    var F = bd.slice(0, 4), E = bd.slice(4, 8), Q = bd.slice(8, 10);
+    var nm = genNames(rng, 22), N = nm.slice(0, 6), R = nm.slice(6);
+    function m(a, b, c, d) {
+      var adv = [a, b]; if (rng() < 0.5) adv.reverse();
+      var out = [c, d]; if (rng() < 0.5) out.reverse();
+      return adv.concat(out);
+    }
+    var r32 = [
+      m(F[0], E[0], R[0], R[1]), m(Q[0], N[0], R[2], R[3]),
+      m(F[3], E[1], R[4], R[5]), m(Q[1], N[1], R[6], R[7]),
+      m(F[1], N[2], R[8], R[9]), m(E[2], N[3], R[10], R[11]),
+      m(F[2], E[3], R[12], R[13]), m(N[4], N[5], R[14], R[15])
+    ];
+    var qf = [
+      m(F[0], E[0], Q[0], N[0]), m(F[3], E[1], Q[1], N[1]),
+      m(F[1], E[2], N[2], N[3]), m(F[2], E[3], N[4], N[5])
+    ];
+    var sf = [m(F[0], F[3], E[0], E[1]), m(F[1], F[2], E[2], E[3])];
+    var order = [].concat(F, E, Q, N, R); // final standing 1..32
+    var rec = {};
+    order.forEach(function (id) {
+      if (isBD(id)) { rec[id] = { w: 9, d: 0, l: 0 }; return; }
+      var w = 6 + Math.floor(rng() * 3);
+      var d = Math.min(9 - w, Math.floor(rng() * 3));
+      rec[id] = { w: w, d: d, l: 9 - w - d };
+    });
+    return { F: F, rounds: [r32, qf, sf, [F.slice()]], order: order, rec: rec };
+  }
+  var EDITIONS = [1, 2, 3, 4].map(build);
+
+  /* ---------- rendering ---------- */
+  var lang = "en";
+  var view = -1; // -1 = home
+  var $ = function (id) { return document.getElementById(id); };
+  function T() { return I18N[lang]; }
+  function fmt(n) { try { return n.toLocaleString(lang); } catch (e) { return String(n); } }
+
+  var TROPHY = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4"/><path d="M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4"/><path d="M8 20h8"/></svg>';
+
+  function H2(a, b) { return '<rect width="16" height="5" fill="' + a + '"/><rect y="5" width="16" height="5" fill="' + b + '"/>'; }
+  function H3(a, b, c) { return '<rect width="16" height="3.34" fill="' + a + '"/><rect y="3.33" width="16" height="3.34" fill="' + b + '"/><rect y="6.66" width="16" height="3.34" fill="' + c + '"/>'; }
+  function V3(a, b, c) { return '<rect width="5.34" height="10" fill="' + a + '"/><rect x="5.33" width="5.34" height="10" fill="' + b + '"/><rect x="10.66" width="5.34" height="10" fill="' + c + '"/>'; }
+  function nordic(bg, cross) { return '<rect width="16" height="10" fill="' + bg + '"/><rect x="5" width="2" height="10" fill="' + cross + '"/><rect y="4" width="16" height="2" fill="' + cross + '"/>'; }
+  var FLAGS = {
+    PL: H2("#FFFFFF", "#DC143C"),
+    DE: H3("#000000", "#DD0000", "#FFCE00"),
+    IT: V3("#009246", "#FFFFFF", "#CE2B37"),
+    FR: V3("#0055A4", "#FFFFFF", "#EF4135"),
+    NL: H3("#AE1C28", "#FFFFFF", "#21468B"),
+    UA: H2("#0057B7", "#FFD700"),
+    AT: H3("#ED2939", "#FFFFFF", "#ED2939"),
+    HU: H3("#CD2A3E", "#FFFFFF", "#436F4D"),
+    LT: H3("#FDB913", "#006A44", "#C1272D"),
+    RO: V3("#002B7F", "#FCD116", "#CE1126"),
+    IE: V3("#169B62", "#FFFFFF", "#FF883E"),
+    BE: V3("#000000", "#FAE042", "#ED2939"),
+    SE: nordic("#006AA7", "#FECC00"),
+    DK: nordic("#C8102E", "#FFFFFF"),
+    FI: nordic("#FFFFFF", "#003580").replace('x="5"', 'x="4.5"'),
+    CZ: H2("#FFFFFF", "#D7141A") + '<path d="M0 0L8 5L0 10z" fill="#11457E"/>',
+    ES: '<rect width="16" height="10" fill="#AA151B"/><rect y="2.5" width="16" height="5" fill="#F1BF00"/>'
+  };
+  function flagSvg(cc) {
+    return '<svg class="pl" viewBox="0 0 16 10" role="img" aria-label="' + cc + '">' + (FLAGS[cc] || "") + "</svg>";
+  }
+  var PL = flagSvg("PL");
+  function nameOf(id) { return (isBD(id) ? "I❤️sab67" : NICK[id]) + " (" + id + ")"; }
+  function idHtml(id) {
+    return isBD(id) ? '<span class="bd">' + PL + nameOf(id) + "</span>" : "<span>" + flagSvg(CC[id]) + nameOf(id) + "</span>";
+  }
+
+  function renderMenu() {
+    var t = T();
+    var html = '<li><a href="#home"' + (view === -1 ? ' aria-current="page"' : "") + ">" + t.home + "</a></li>";
+    ROUTES.forEach(function (r, i) {
+      html += '<li><a href="#' + r + '"' + (view === i ? ' aria-current="page"' : "") + ">" + t.editions[i] + "</a></li>";
+    });
+    $("menu").innerHTML = html;
+  }
+
+  function statsList(t) {
+    var s = t.stats;
+    return '<ul class="facts">' +
+      "<li><b>" + fmt(100) + "</b><span>" + s.players + "</span></li>" +
+      "<li><b>" + fmt(10) + "</b><span>" + s.groups + "</span></li>" +
+      "<li><b>" + fmt(450) + "</b><span>" + s.groupMatches + "</span></li>" +
+      "<li><b>9</b><span>" + s.perPlayer + "</span></li>" +
+      "<li><b>32</b><span>" + s.knockout + "</span></li></ul>";
+  }
+
+  function renderHome() {
+    var t = T();
+    var html = '<section class="intro"><p class="eyebrow">' + t.homeEyebrow + "</p><h1>" + t.homeTitle + '</h1><p class="lede">' + t.homeLede + "</p></section>";
+    html += '<ul class="cards">';
+    EDITIONS.forEach(function (e, i) {
+      html += '<li><a class="card" href="#' + ROUTES[i] + '"><h3>' + t.editions[i] + "</h3>" +
+        '<span class="prize-chip">' + t.prize + ": Brainrotoza</span>" +
+        "<p>" + t.intros[i] + "</p><p><b>" + t.cardLine + '</b></p><span class="go">' + t.open + " →</span></a></li>";
+    });
+    html += "</ul>";
+    html += '<section class="section"><h2>' + t.sec.group + "</h2><p class=\"lede\">" + t.groupIntro + "</p>" + statsList(t) + "</section>";
+    $("view").innerHTML = html;
+  }
+
+  function podiumHtml(e, t) {
+    var cls = ["p1", "p2", "p3", "p4"];
+    var html = '<ol class="podium">';
+    for (var p = 0; p < 4; p++) {
+      html += '<li class="step ' + cls[p] + '"><div class="who"><span class="avatar">BD</span><span class="pname">' + PL + nameOf(e.F[p]) + '</span><span class="role">' + t.roles[p] + "</span></div>" +
+        '<div class="block"><span class="place">' + (p + 1) + '</span><span class="medal">' + t.medals[p] + "</span></div></li>";
+    }
+    return html + "</ol>";
+  }
+
+  function shareHtml(e, t) {
+    var sizes = [32, 16, 8, 4], html = '<ul class="share">';
+    e.rounds.forEach(function (r, i) {
+      var flat = [].concat.apply([], r);
+      var c = flat.filter(isBD).length, tot = flat.length;
+      html += "<li><span>" + t.rounds[i] + '</span><span class="track"><span class="fill" style="width:' + Math.round(c / tot * 100) + '%"></span></span><span class="cnt">' +
+        t.shareOf.replace("{a}", c).replace("{b}", tot) + "</span></li>";
+    });
+    return html + "</ul>";
+  }
+
+  function bracketHtml(e, t) {
+    var medalCls = ["g", "s", "b", "f"];
+    var html = '<div class="bracket-scroll"><div class="bracket">';
+    e.rounds.forEach(function (r, ri) {
+      var isFinal = ri === 3;
+      html += '<div class="round"><h3>' + t.rounds[ri] + '</h3><p class="meta">' + (isFinal ? t.finalMeta : t.roundMeta.replace("{m}", r.length)) + '</p><div class="matches">';
+      r.forEach(function (mt, mi) {
+        html += '<div class="match"><div class="mh">' + t.match + " " + (mi + 1) + "</div><ol>";
+        mt.forEach(function (id, pi) {
+          var c = isFinal ? "adv " + medalCls[pi] : (pi < 2 ? "adv" : "");
+          html += '<li class="' + c + '"><span class="n">' + (pi + 1) + "</span>" + idHtml(id) + '<span class="mk"></span></li>';
+        });
+        html += "</ol></div>";
+      });
+      html += "</div></div>";
+    });
+    return html + '</div></div><p class="hint">' + t.bracketNote + "</p>";
+  }
+
+  function rankingsHtml(e, t) {
+    var c = t.rankCols;
+    var html = '<div class="table-wrap"><table><thead><tr><th class="num">' + c[0] + "</th><th>" + c[1] + "</th><th>" + c[2] + "</th><th>" + c[3] + '</th><th class="num">' + c[4] + "</th></tr></thead><tbody>";
+    e.order.forEach(function (id, i) {
+      var stage = i < 4 ? 0 : i < 8 ? 1 : i < 16 ? 2 : 3;
+      var r = e.rec[id];
+      html += '<tr class="' + (isBD(id) ? "isbd" : "") + '"><td class="num">' + (i + 1) + "</td><td>" + idHtml(id) + "</td><td>" + t.reached[stage] + "</td><td>" + r.w + "-" + r.d + "-" + r.l + '</td><td class="num">' + (r.w * 3 + r.d) + "</td></tr>";
+    });
+    return html + "</tbody></table></div><p class=\"note\">" + t.rankNote + "</p>";
+  }
+
+  function renderEdition(i) {
+    var t = T(), e = EDITIONS[i];
+    var html = '<section class="intro"><p class="eyebrow">SAB CUP</p><h1>' + t.editions[i] + '</h1><p class="lede">' + t.intros[i] + '</p><p class="lede">' + t.shared + "</p>";
+    html += '<div class="prize"><div class="ico">' + TROPHY + '</div><div><p class="eyebrow">' + t.prize + '</p><p class="prize-name">Brainrotoza</p><p class="prize-note">' + t.awarded + ": " + idHtml(e.F[0]) + "</p></div></div></section>";
+    html += '<section class="section"><h2>' + t.sec.podium + '</h2><div class="stage" style="margin-top:16px">' + podiumHtml(e, t) + "</div></section>";
+    html += '<section class="section"><h2>' + t.sec.group + '</h2><p class="lede">' + t.groupIntro + "</p>" + statsList(t) + "</section>";
+    html += '<section class="section"><h2>' + t.sec.share + "</h2>" + shareHtml(e, t) + "</section>";
+    html += '<section class="section"><h2>' + t.sec.bracket + "</h2>" + bracketHtml(e, t) + "</section>";
+    html += '<section class="section"><h2>' + t.sec.rankings + "</h2>" + rankingsHtml(e, t) + "</section>";
+    $("view").innerHTML = html;
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    $("t-note").textContent = T().note;
+    $("menu").parentNode.setAttribute("aria-label", T().menuLabel);
+    renderMenu();
+    if (view === -1) renderHome(); else renderEdition(view);
+  }
+
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    var i = ROUTES.indexOf(h);
+    var changed = i !== view;
+    view = i;
+    render();
+    if (changed) window.scrollTo(0, 0);
+  }
+
+  $("flags").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".flag");
+    if (!b) return;
+    lang = b.getAttribute("data-lang");
+    var all = document.querySelectorAll(".flag");
+    for (var k = 0; k < all.length; k++) all[k].setAttribute("aria-pressed", all[k] === b ? "true" : "false");
+    render();
+  });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+
+</body></html>
